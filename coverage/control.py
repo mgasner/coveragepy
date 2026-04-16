@@ -1001,7 +1001,6 @@ class Coverage(TConfigurable):
             analysis.missing_formatted(),
         )
 
-    @functools.lru_cache(maxsize=1)
     def _analyze(self, morf: TMorf) -> Analysis:
         """Analyze a module or file.  Private for now."""
         self._init()
