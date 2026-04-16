@@ -69,8 +69,14 @@ def numbits_union(numbits1: bytes, numbits2: bytes) -> bytes:
     Returns:
         A new numbits, the union of `numbits1` and `numbits2`.
     """
-    byte_pairs = zip_longest(numbits1, numbits2, fillvalue=0)
-    return bytes(b1 | b2 for b1, b2 in byte_pairs)
+    if not numbits1:
+        return numbits2
+    if not numbits2:
+        return numbits1
+    size = max(len(numbits1), len(numbits2))
+    i1 = int.from_bytes(numbits1, "little")
+    i2 = int.from_bytes(numbits2, "little")
+    return (i1 | i2).to_bytes(size, "little")
 
 
 def numbits_intersection(numbits1: bytes, numbits2: bytes) -> bytes:
