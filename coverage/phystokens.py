@@ -92,6 +92,13 @@ def _phys_tokens(toks: TokenInfos) -> TokenInfos:
 
 def find_soft_key_lines(source: str) -> set[TLineNo]:
     """Helper for finding lines with soft keywords, like match/case lines."""
+    # Fast path: skip expensive ast.parse() for files without soft keywords.
+    # "match" and "case" are the Python 3.10+ soft keywords; "type" is 3.12+.
+    has_match = "match" in source or "case" in source
+    has_type_alias = sys.version_info >= (3, 12) and "type" in source
+    if not has_match and not has_type_alias:
+        return set()
+
     soft_key_lines: set[TLineNo] = set()
 
     for node in ast.walk(ast.parse(source)):
