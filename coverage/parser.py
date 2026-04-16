@@ -8,13 +8,14 @@ from __future__ import annotations
 import ast
 import collections
 import functools
+import hashlib
 import os
 import re
 import token
 import tokenize
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from typing import Optional, Protocol, cast
+from typing import ClassVar, Optional, Protocol, cast
 
 from coverage import env
 from coverage.bytecode import ByteParser
@@ -34,6 +35,18 @@ class PythonParser:
     involved.
 
     """
+
+    @dataclass
+    class _CachedParse:
+        """Cached results from parse_source()."""
+        statements: set[TLineNo]
+        excluded: set[TLineNo]
+        raw_statements: set[TLineNo]
+        raw_excluded: set[TLineNo]
+        raw_docstrings: set[TLineNo]
+        multiline_map: dict[TLineNo, TLineNo]
+
+    _parse_cache: ClassVar[dict[tuple[str, str | None], _CachedParse]] = {}
 
     def __init__(
         self,
@@ -260,6 +273,17 @@ class PythonParser:
         line of multi-line statements.
 
         """
+        cache_key = (hashlib.md5(self.text.encode("utf-8")).hexdigest(), self.exclude)
+        cached = PythonParser._parse_cache.get(cache_key)
+        if cached is not None:
+            self.statements = set(cached.statements)
+            self.excluded = set(cached.excluded)
+            self.raw_statements = set(cached.raw_statements)
+            self.raw_excluded = set(cached.raw_excluded)
+            self.raw_docstrings = set(cached.raw_docstrings)
+            self.multiline_map = dict(cached.multiline_map)
+            return
+
         try:
             self._ast_root = ast.parse(self.text)
             self._raw_parse()
@@ -276,6 +300,15 @@ class PythonParser:
         ignore = self.excluded | self.raw_docstrings
         starts = self.raw_statements - ignore
         self.statements = self.first_lines(starts) - ignore
+
+        PythonParser._parse_cache[cache_key] = PythonParser._CachedParse(
+            statements=set(self.statements),
+            excluded=set(self.excluded),
+            raw_statements=set(self.raw_statements),
+            raw_excluded=set(self.raw_excluded),
+            raw_docstrings=set(self.raw_docstrings),
+            multiline_map=dict(self.multiline_map),
+        )
 
     def arcs(self) -> set[TArc]:
         """Get information about the arcs available in the code.
