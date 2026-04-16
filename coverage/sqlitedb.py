@@ -105,7 +105,8 @@ class SqliteDb:
             try:
                 assert self.con is not None
                 self.con.__exit__(exc_type, exc_value, traceback)
-                self.close()
+                # Keep the connection alive for reuse — close() is called
+                # explicitly when the database is no longer needed.
             except Exception as exc:
                 if self.debug.should("sql"):
                     self.debug.write(f"EXCEPTION from __exit__: {exc_one_line(exc)}")
