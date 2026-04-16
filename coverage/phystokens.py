@@ -132,13 +132,17 @@ def source_token_lines(source: str) -> TSourceTokenLines:
 
     for ttype, ttext, (sline, scol), (_, ecol), _ in _phys_tokens(tokgen):
         mark_start = True
-        for part in re.split("(\n)", ttext):
-            if part == "\n":
+        # Split token text on newlines. Most tokens have no newline,
+        # so check first to avoid the overhead of split().
+        parts = ttext.split("\n") if "\n" in ttext else (ttext,)
+        for i, part in enumerate(parts):
+            if i > 0:
+                # Every element after the first was preceded by a "\n".
                 yield line
                 line = []
                 col = 0
-                mark_end = False
-            elif part == "":
+                mark_start = True
+            if not part:
                 mark_end = False
             elif ttype in ws_tokens:
                 mark_end = False
