@@ -329,7 +329,7 @@ class SysMonitor(Tracer):
             if disp is None:
                 frame = inspect.currentframe()
                 if frame is not None:
-                    frame = inspect.currentframe().f_back  # type: ignore[union-attr]
+                    frame = frame.f_back  # type: ignore[union-attr]
                     if LOG:  # pragma: debugging
                         # @panopticon adds a frame.
                         frame = frame.f_back  # type: ignore[union-attr]
