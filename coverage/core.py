@@ -106,8 +106,12 @@ class Core:
             if not CTRACER_FILE:
                 if IMPORT_ERROR and env.SHIPPING_WHEELS:
                     warn(f"Couldn't import C tracer: {IMPORT_ERROR}", slug="no-ctracer", once=True)
-                core_name = "pytrace"
-                _debug("core.py: Falling back to pytrace because C tracer not available")
+                if not reason_no_sysmon:
+                    core_name = "sysmon"
+                    _debug("core.py: Falling back to sysmon because C tracer not available")
+                else:
+                    core_name = "pytrace"
+                    _debug("core.py: Falling back to pytrace because C tracer not available")
 
         _debug(f"core.py: Using core={core_name}")
 
