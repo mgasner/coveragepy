@@ -60,7 +60,7 @@ def read_data(fname: str) -> str:
 
 def write_html(fname: str, html: str) -> None:
     """Write `html` to `fname`, properly encoded."""
-    html = "\n".join(line.strip() for line in html.splitlines()) + "\n"
+    html = "\n".join(line.strip() for line in html.split("\n")) + "\n"
     with open(fname, "wb") as fout:
         fout.write(html.encode("ascii", "xmlcharrefreplace"))
 
