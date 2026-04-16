@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import ast
+import functools
 from typing import cast
 from dataclasses import dataclass
 
@@ -101,6 +102,7 @@ class RegionFinder:
                 ancestor.lines -= lines
 
 
+@functools.lru_cache(maxsize=512)
 def code_regions(source: str) -> list[CodeRegion]:
     """Find function and class regions in source code.
 
