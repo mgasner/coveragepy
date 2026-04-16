@@ -7,11 +7,18 @@ from __future__ import annotations
 
 import collections
 import dis
+import functools
 from collections.abc import Iterable, Mapping
 from types import CodeType
 from typing import Optional
 
 from coverage.types import TArc, TLineNo, TOffset
+
+
+@functools.lru_cache(maxsize=512)
+def _compile_source(text: str, filename: str) -> CodeType:
+    """Compile source text, caching by (text, filename)."""
+    return compile(text, filename, "exec", dont_inherit=True)
 
 
 class ByteParser:
@@ -26,7 +33,7 @@ class ByteParser:
     ) -> None:
         if code is None:
             assert text is not None
-            code = compile(text, filename or "<string>", "exec", dont_inherit=True)
+            code = _compile_source(text, filename or "<string>")
         self.code = code
 
     def _child_parsers(self) -> Iterable[ByteParser]:
